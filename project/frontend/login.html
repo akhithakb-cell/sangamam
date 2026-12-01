@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sangamam</title><link rel="stylesheet" href="style.css"></head><body><header id="hd"></header><main id="app"></main><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js"></script><script>
+shell('Log in');
+$('#app').innerHTML=`<div class="two"><form class="panel" onsubmit="go(event)"><h1 style="font-size:28px">Log in</h1><label>Email</label><input type="email" name="email" required><label>Password</label><input type="password" name="pw" required><p class="err" id="err"></p><button class="btn">Log in</button></form><div class="panel"><h3>Demo accounts</h3>${S.users.map(u=>`<p class="m">${u.role}: ${u.email} / ${u.pw}</p>`).join('')}<p class="m">Demo only. A real backend stores hashed passwords.</p></div></div>`;
+const HOME={attendee:'index.html',organizer:'organizer.html',gate:'gate.html',admin:'admin.html'};
+function go(x){x.preventDefault();const f=x.target,u=S.users.find(u=>u.email===f.email.value.trim().toLowerCase()&&u.pw===f.pw.value);
+if(!u){$('#err').textContent='Email or password is incorrect.';return}
+S.me=u;save();const n=P.get('next');location=n&&n.startsWith(({attendee:'',organizer:'organizer',gate:'gate',admin:'admin'})[u.role])||u.role==='attendee'&&n?n:HOME[u.role]}
+</script></body></html>
