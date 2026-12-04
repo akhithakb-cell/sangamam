@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sangamam</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="hd"></header>
+  <main id="app"></main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    shell('Checkout');
+    if(guard('attendee')){
+      const PB='B'+Date.now().toString(36).toUpperCase();
+      const L=()=>S.cart?ev(S.cart.eid).types.filter(t=>S.cart.q[t.id]>0).map(t=>({t,n:S.cart.q[t.id]})):[];
+      const total=()=>L().reduce((a,l)=>a+l.t.price*l.n,0);
+      function view(){
+        if(!L().length){
+          $('#app').innerHTML='<div class="panel"><h2>Your cart is empty</h2><p class="m">Pick an event and choose tickets first.</p><a class="btn" href="events.html">Browse events</a></div>';
+          return
+        }
+        const e=ev(S.cart.eid);
+        $('#app').innerHTML=`<h1>Checkout</h1><div class="two" style="margin-top:16px"><form class="panel" onsubmit="pay(event)"><h3>Attendee details</h3><label>Full name</label><input name="name" required value="${esc(S.me.name)}"><label>Email</label><input type="email" name="email" required value="${esc(S.me.email)}"><h3 style="margin-top:20px">Payment</h3><div class="bar"><label class="ck"><input type="radio" name="pm" value="card" checked> Card (simulated)</label><label class="ck"><input type="radio" name="pm" value="upi"> UPI QR</label></div><div class="f" id="cardf"><div><label>Card number</label><input value="4242 4242 4242 4242"></div><div><label>Expiry</label><input value="12/30"></div></div><div id="upif" style="display:none;text-align:center"><div class="qr" id="uq"></div><p class="m">Scan with any UPI app to pay ${inr(total())} to <b>sangamam@upi</b>. Booking ref ${PB}.</p><p class="m">Demo: this page can't see your bank, so tap the button after paying. A real gateway (Razorpay, PhonePe) confirms automatically.</p></div><p class="err" id="err"></p><button class="btn" id="pb">Pay ${inr(total())}</button></form><div class="panel"><h3>${esc(e.title)}</h3><p class="m">${fmt(e.date)}</p>${L().map(l=>`<div class="row"><span>${l.n} × ${esc(l.t.name)}</span><b>${inr(l.n*l.t.price)}</b></div>`).join('')}<div class="row"><b>Total</b><b>${inr(total())}</b></div></div></div>`;
+        document.querySelectorAll('[name=pm]').forEach(r=>r.onchange=pm)
+      }
+      function pm(){
+        const u=document.querySelector('[name=pm]:checked').value==='upi';
+        $('#cardf').style.display=u?'none':'';
+        $('#upif').style.display=u?'':'none';
+        $('#pb').textContent=u?"I've paid "+inr(total()):'Pay '+inr(total());
+        if(u&&!$('#uq').firstChild)drawQR($('#uq'),`upi://pay?pa=sangamam@upi&pn=Sangamam&am=${total()}&cu=INR&tn=${PB}`,170)
+      }
+      /* Business rule: prevent overbooking - re-check remaining capacity right before confirming */
+      function pay(x){
+        x.preventDefault();
+        const f=x.target;
+        for(const l of L())if(left(l.t)<l.n){
+          $('#err').textContent=`Only ${Math.max(left(l.t),0)} ${l.t.name} ticket(s) left. Go back and reduce the quantity.`;
+          return
+        }
+        const bid=PB,made=[];
+        L().forEach(l=>{
+          for(let i=0;i<l.n;i++){
+            const t={
+              code:newCode(),
+              eid:S.cart.eid,
+              tid:l.t.id,
+              name:f.name.value.trim(),
+              email:f.email.value.trim(),
+              owner:S.me.email,
+              status:'confirmed',
+              bid,
+              price:l.t.price,
+              at:null
+            };
+            S.tickets.push(t);
+            made.push(t)
+          }
+        });
+        const ee=ev(S.cart.eid);
+        notify(S.me.email,'Booking '+bid+' confirmed: '+made.length+' ticket(s) for '+ee.title+'.');
+        notify(ee.owner,made.length+' new ticket(s) booked for '+ee.title+' ('+bid+').');
+        ee.types.forEach(t=>{
+          if(left(t)<=10)notify(ee.owner,'Low stock: '+t.name+' for '+ee.title+' has '+Math.max(left(t),0)+' left.')
+        });
+        S.cart=null;
+        save();
+        toast('Booking confirmed. Notification sent.');
+        $('#app').innerHTML=`<div class="note">Payment received. Booking ${bid} is confirmed.</div><h1>Confirmation</h1>${made.map(t=>tcard(t,false)).join('')}<a class="btn" href="tickets.html">Go to My tickets</a>`;
+        qrAll()
+      }
+      view();
+    }
+  </script>
+</body>
+</html>
