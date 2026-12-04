@@ -1,7 +1,0 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sangamam</title><link rel="stylesheet" href="style.css"></head><body><header id="hd"></header><main id="app"></main><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js"></script><script>
-shell('My tickets');
-if(guard('attendee')){
-window.draw=function(){const T=S.tickets.filter(t=>t.owner===S.me.email).reverse();
-$('#app').innerHTML=`<h1>My tickets</h1><div style="margin-top:16px">${T.length?T.map(t=>tcard(t,true)).join(''):'<div class="panel"><p>No tickets yet. Your QR codes will appear here after you book.</p><a class="btn" href="events.html">Find an event</a></div>'}</div>`;qrAll()};
-draw();}
-</script></body></html>
