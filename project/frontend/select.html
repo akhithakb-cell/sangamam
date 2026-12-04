@@ -1,8 +1,0 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sangamam</title><link rel="stylesheet" href="style.css"></head><body><header id="hd"></header><main id="app"></main><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js"></script><script>
-shell('Select tickets');const e=ev(P.get('id'));if(!e)location='events.html';
-if(!S.cart||S.cart.eid!=e.id)S.cart={eid:e.id,q:{}};
-function step(tid,d){const t=e.types.find(x=>x.id===tid);S.cart.q[tid]=Math.max(0,Math.min(Math.min(left(t),6),(S.cart.q[tid]||0)+d));save();draw()}
-function draw(){const n=e.types.reduce((a,t)=>a+(S.cart.q[t.id]||0),0),tot=e.types.reduce((a,t)=>a+(S.cart.q[t.id]||0)*t.price,0);
-$('#app').innerHTML=`<a class="m" href="event.html?id=${e.id}">‹ ${esc(e.title)}</a><h1 style="margin:10px 0 16px">Select tickets</h1><div class="panel">${e.types.map(t=>{const q=S.cart.q[t.id]||0;return `<div class="row"><div><b>${esc(t.name)}</b><div class="m">${inr(t.price)} · ${left(t)>0?left(t)+' remaining':'Sold out'}</div></div><div class="qty"><button onclick="step('${t.id}',-1)" aria-label="Fewer">−</button><b>${q}</b><button onclick="step('${t.id}',1)" aria-label="More" ${q>=Math.min(left(t),6)?'disabled':''}>+</button></div></div>`}).join('')}<p class="m">${n?n+' ticket(s) · '+inr(tot):'Choose at least one ticket. Up to 6 per type.'}</p><a class="btn" href="checkout.html" ${n?'':'style="pointer-events:none;opacity:.4"'}>Continue to checkout</a></div>`}
-draw();
-</script></body></html>
